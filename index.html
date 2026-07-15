@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaVirol - Sushi & Rolki</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ШАПКА САЙТУ -->
+    <header>
+       <div class="logo">
+    <img src="images/logo.png" alt="Logo">
+    <span style="font-weight: 800; font-size: 20px; color: #fff; letter-spacing: 1px;">TaVirol</span>
+</div>
+        <nav>
+            <a href="#hero">Główna</a>
+            <a href="#menu">Menu</a>
+            <a href="#delivery">Dostawa</a>
+            <a href="#contact">Kontakt</a>
+        </nav>
+        <div class="cart">🛒 <span class="cart-count">0</span></div>
+        <div class="menu-btn">☰</div>
+    </header>
+
+    <!-- МОБІЛЬНЕ МЕНЮ -->
+    <div class="mobile-menu">
+        <a href="#hero">Główna</a>
+        <a href="#menu">Menu</a>
+        <a href="#delivery">Dostawa</a>
+        <a href="#contact">Kontakt</a>
+    </div>
+    <div class="overlay"></div>
+
+    <!-- СПЛИВАЮЧИЙ КОШИК -->
+    <div class="cart-popup">
+        <h3>Twój Koszyk</h3>
+        <div class="cart-items">
+            <!-- Товари додаються динамічно через JS -->
+        </div>
+        <div class="cart-total">
+            Razem: <strong>0 zł</strong>
+        </div>
+       <!-- ФОРМА ОФОРМЛЕННЯ ЗАМОВЛЕННЯ -->
+<div class="checkout-form-cart" style="display: none; flex-direction: column; gap: 12px; margin-top: 20px;">
+    <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin-bottom: 10px;">
+
+    <label style="color:#aaa; font-size:12px; margin-bottom: -5px; text-align: left; display: block;">Typ zamówienia</label>
+    <select id="cart-delivery-type" style="width:100%; background:#090909; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px; color:#fff; font-family:inherit;">
+        <option value="dostawa">🛵 Dostawa pod adres</option>
+        <option value="odbior">🥡 Odbiór osobisty (Samowywóz)</option>
+    </select>
+
+    <input type="text" id="cart-address" placeholder="Adres dostawy (ulica, nr domu)" required style="width:100%; background:#090909; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px; color:#fff; box-sizing: border-box;">
+
+    <input type="tel" id="cart-phone" placeholder="Numer telefonu" required style="width:100%; background:#090909; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px; color:#fff; box-sizing: border-box;">
+
+    <div style="display: flex; gap: 10px;">
+        <input type="number" id="cart-persons" placeholder="Liczba osób" min="1" value="1" required style="width:50%; background:#090909; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px; color:#fff; box-sizing: border-box;">
+        <input type="text" id="cart-time" placeholder="Godzina (np. ASAP, 19:30)" required style="width:50%; background:#090909; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px; color:#fff; box-sizing: border-box;">
+    </div>
+
+    <button id="submit-order-btn" class="primary" style="margin-top: 10px; width: 100%;">Wyślij zamówienie</button>
+</div>
+</div>
+    <!-- ГЕРОЙ-СЕКЦІЯ -->
+    <section class="hero" id="hero">
+        <div class="hero-content">
+            <span class="badge">Będziesz zadowolony</span>
+            <h1>Każda rolka tworzona z dbałością</h1>
+            <p>Zamów świeże, pyszne i profesjonalnie przygotowane sushi prosto pod Twoje drzwi. Szybka dostawa i gwarancja najwyższej jakości składników.</p>
+            <div class="buttons">
+                <a href="#menu" class="btn primary">Zobacz Menu</a>
+                <a href="#contact" class="btn secondary">Kontakt</a>
+            </div>
+            <div class="rating">
+                ⭐⭐⭐⭐⭐ <span>5.0 (ponad 500 opinii)</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- МЕНЮ -->
+    <section class="menu" id="menu">
+        <h2>Nasze Menu</h2>
+        
+        <!-- ГОЛОВНІ КАТЕГОРІЇ -->
+        <div class="categories" id="main-categories" style="margin-bottom: 20px;">
+            <button class="active" data-filter="all">Wszystko</button>
+            <button data-filter="sushi">Sushi</button>
+            <button data-filter="tempura">Rolki Tempura</button>
+            <button data-filter="smazone">Smażone Rolki</button>
+            <button data-filter="slodkie">Słodkie Rolki</button>
+            <button data-filter="zestawy">Zestawy</button>
+        </div>
+
+        <!-- ПІДКАТЕГОРІЇ (будуть з'являтися динамічно через JS лише при виборі Sushi) -->
+        <div class="subcategories" id="sub-categories" style="display: none; justify-content: center; flex-wrap: wrap; gap: 12px; margin-bottom: 50px;">
+            <!-- Сюди JS додаватиме підкатегорії -->
+        </div>
+
+        <div class="menu-grid" id="menu-grid">
+            <p style="text-align: center; color: #777; width: 100%; grid-column: 1/-1;">Ładowanie menu...</p>
+        </div>
+    </section>
+
+    <!-- ДОСТАВА -->
+    <section class="delivery" id="delivery">
+        <div class="section-container">
+            <h2>Dostawa i Płatność</h2>
+            <p class="section-subtitle">Jak działamy i dostarczamy Twoje zamówienie</p>
+            <div class="delivery-grid">
+                <div class="delivery-card">
+                    <div class="delivery-icon">🛵</div>
+                    <h3>Szybka dostawa</h3>
+                    <p>Dostarczamy ciepłe i świeże sushi w ciągu 45-60 minut na terenie całego miasta.</p>
+                </div>
+                <div class="delivery-card">
+                    <div class="delivery-icon">🍣</div>
+                    <h3>Świeże składniki</h3>
+                    <p>Używamy tylko certyfikowanych ryb i świeżych warzyw od lokalnych dostawców.</p>
+                </div>
+                <div class="delivery-card">
+                    <div class="delivery-icon">💳</div>
+                    <h3>Wygodna płatność</h3>
+                    <p>Możesz zapłacić kartą przy odbiorze, BLIK-iem lub gotówką kurierowi.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- КОНТАКТИ ТА ЗВОРОТНИЙ ДЗВІНОК -->
+    <section class="contact" id="contact">
+        <div class="contact-container">
+            <div class="contact-info">
+                <h2>Skontaktuj się z nami</h2>
+                <p>Masz pytania dotyczące zamówienia lub chcesz złożyć zamówienie z wyprzedzeniem na imprezę lub inną okazję? Zadzwoń do nas lub napisz wiadomość.</p>
+                <div class="info-list">
+                    <div class="info-item">
+                        <span>📞</span>
+                        <div>
+                            <strong>Telefon</strong>
+                            <p>+48 732 789 854</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span>📍</span>
+                        <div>
+                            <strong>Adres</strong>
+                            <p>ul. Żwirki i Wigury 14, Katowice</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="contact-form">
+                <h3>Zamów oddzwonienie</h3>
+                <form id="call-back-form">
+                    <input type="text" placeholder="Twoje imię" required>
+                    <input type="tel" placeholder="Numer telefonu" required>
+                    <textarea placeholder="Twoja wiadomość (opcjonalnie)" rows="4"></textarea>
+                    <button type="submit" class="primary">Wyślij</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ФУТЕР -->
+    <footer>
+        <p>&copy; 2026 TaVirol Sushi. Wszelkie prawa zastrzeżone.</p>
+    </footer>
+
+    <!-- Підключення Supabase та логіки -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

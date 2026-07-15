@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaVirol - Panel Admina</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .admin-container { max-width: 800px; margin: 80px auto; padding: 20px; }
+        .auth-card, .dashboard-card { background: #161616; padding: 40px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.03); }
+        .dashboard-card { display: none; }
+        .product-item { display: flex; justify-content: space-between; align-items: center; background: #111; padding: 15px; border-radius: 10px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.02); }
+        .delete-btn { background: #e30613; padding: 6px 14px; font-size: 13px; border-radius: 30px; color: #fff;}
+        .delete-btn:hover { background: #ff2d2d; }
+    </style>
+</head>
+<body>
+
+<div class="admin-container">
+    
+    <!-- Форма входу -->
+    <div class="auth-card" id="auth-section">
+        <h2 style="text-align: center; margin-bottom: 25px;">Zaloguj się do Panelu Admina</h2>
+        <form id="login-form">
+            <input type="email" id="login-email" placeholder="Email admina" required style="width:100%; background:#090909; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:15px; color:#fff; margin-bottom:15px;">
+            <input type="password" id="login-password" placeholder="Hasło" required style="width:100%; background:#090909; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:15px; color:#fff; margin-bottom:20px;">
+            <button type="submit" class="primary" style="width: 100%;">Zaloguj się</button>
+        </form>
+    </div>
+
+    <!-- Панель керування -->
+    <div class="dashboard-card" id="dashboard-section">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <h2>Panel Admina</h2>
+            <button class="secondary" id="logout-btn" style="padding: 8px 18px; font-size: 13px;">Wyloguj się</button>
+        </div>
+
+        <!-- Додавання товару -->
+        <h3 style="margin-bottom: 15px; color: #ff5e67;">Dodaj nowy produkt</h3>
+        <form id="add-product-form" style="margin-bottom: 50px;">
+            <input type="text" id="prod-name" placeholder="Nazwa produktu (np. Gold Dragon)" required style="width:100%; background:#090909; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px; color:#fff; margin-bottom:12px;">
+            <input type="text" id="prod-desc" placeholder="Składniki (np. Łosoś, Awokado, Serek)" required style="width:100%; background:#090909; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px; color:#fff; margin-bottom:12px;">
+            <input type="number" step="0.01" id="prod-price" placeholder="Cena w zł (np. 45.50)" required style="width:100%; background:#090909; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px; color:#fff; margin-bottom:12px;">
+            
+            <label style="display:block; margin-bottom:5px; font-size:12px; color:#aaa;">Kategoria główna</label>
+            <select id="prod-category" style="width:100%; background:#090909; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px; color:#fff; margin-bottom:12px; font-family:inherit;" required>
+                <option value="">Wybierz kategorię główną</option>
+                <option value="sushi">Sushi</option>
+                <option value="tempura">Rolki Tempura</option>
+                <option value="smazone">Smażone Rolki</option>
+                <option value="slodkie">Słodkie Rolki</option>
+                <option value="zestawy">Zestawy</option>
+            </select>
+
+            <div id="subcategory-wrapper" style="display: none;">
+                <label style="display:block; margin-bottom:5px; font-size:12px; color:#aaa;">Podkategoria (tylko dla Sushi)</label>
+                <select id="prod-subcategory" style="width:100%; background:#090909; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px; color:#fff; margin-bottom:12px; font-family:inherit;">
+                    <option value="">Wybierz podkategorię</option>
+                    <option value="philadelphia">Rolki Philadelphia</option>
+                    <option value="sezam">Rolki Sezamowe</option>
+                    <option value="california">Rolki Kalifornia</option>
+                    <option value="serowe">Serowe Rolki</option>
+                    <option value="futo">Futo Rolki</option>
+                    <option value="maki">Maki Rolki</option>
+                    <option value="black">Black Rolki</option>
+                </select>
+            </div>
+
+            <input type="file" id="prod-img-file" accept="image/*" required style="width:100%; background:#090909; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px; color:#fff; margin-bottom:20px;">
+            
+            <button type="submit" class="primary" style="width: 100%;">Dodaj produkt do menu</button>
+        </form>
+
+        <!-- Керування існуючими стравами -->
+        <h3 style="margin-bottom: 15px; color: #ff5e67;">Zarządzaj menu</h3>
+        <div id="admin-products-list">
+            <p style="color: #777;">Ładowanie produktów...</p>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+    const SUPABASE_URL = "https://jrbpjwamytuxllupeoks.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_ZevFHz-7fo1t4Q9ibOl1YQ_3hRRaIAK";
+    
+    var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const authSection = document.getElementById("auth-section");
+    const dashboardSection = document.getElementById("dashboard-section");
+    const loginForm = document.getElementById("login-form");
+    const logoutBtn = document.getElementById("logout-btn");
+
+    const categorySelect = document.getElementById("prod-category");
+    const subcategoryWrapper = document.getElementById("subcategory-wrapper");
+    const subcategorySelect = document.getElementById("prod-subcategory");
+
+    // Розумний показ/приховування підкатегорії
+    categorySelect.addEventListener("change", function() {
+        if (this.value === "sushi") {
+            subcategoryWrapper.style.display = "block";
+            subcategorySelect.setAttribute("required", "required");
+        } else {
+            subcategoryWrapper.style.display = "none";
+            subcategorySelect.removeAttribute("required");
+            subcategorySelect.value = "";
+        }
+    });
+
+    async function checkUser() {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user) {
+            showDashboard();
+        } else {
+            showAuth();
+        }
+    }
+
+    function showDashboard() {
+        authSection.style.display = "none";
+        dashboardSection.style.display = "block";
+        loadAdminProducts();
+    }
+
+    function showAuth() {
+        authSection.style.display = "block";
+        dashboardSection.style.display = "none";
+    }
+
+    loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = document.getElementById("login-email").value;
+        const password = document.getElementById("login-password").value;
+
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+
+        if (error) {
+            alert("Błąd logowania: " + error.message);
+        } else {
+            showDashboard();
+        }
+    });
+
+    logoutBtn.onclick = async () => {
+        await supabase.auth.signOut();
+        showAuth();
+    };
+
+    async function loadAdminProducts() {
+        const { data: products, error } = await supabase.from('products').select('*');
+        const listDiv = document.getElementById("admin-products-list");
+        listDiv.innerHTML = "";
+
+        if (error) {
+            listDiv.innerHTML = "<p style='color:red;'>Błąd ładowania</p>";
+            return;
+        }
+
+        if (products.length === 0) {
+            listDiv.innerHTML = "<p style='color:#777;'>Brak produktów w bazie.</p>";
+            return;
+        }
+
+        products.forEach(product => {
+            const subInfo = product.subcategory ? ` ➔ ${product.subcategory}` : '';
+            listDiv.innerHTML += `
+                <div class="product-item">
+                    <div>
+                        <strong>${product.name}</strong> - <span style="color:#ff2d2d;">${product.price} zł</span>
+                        <br><small style="color:#777;">Kategoria: ${product.category}${subInfo}</small>
+                    </div>
+                    <button class="delete-btn" onclick="deleteProduct(${product.id})">Usuń</button>
+                </div>
+            `;
+        });
+    }
+
+    const addForm = document.getElementById("add-product-form");
+    addForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        // 1. Зчитуємо текстові поля
+        const name = document.getElementById("prod-name").value;
+        const description = document.getElementById("prod-desc").value;
+        const price = Number(document.getElementById("prod-price").value);
+        const category = categorySelect.value;
+        const subcategory = category === "sushi" ? subcategorySelect.value : null;
+
+        // Блокуємо кнопку, щоб користувач не клікав двічі під час завантаження
+        const submitBtn = addForm.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.innerText = "Dodawanie...";
+
+        try {
+            // 2. Отримуємо файл з інпуту
+            const fileInput = document.getElementById("prod-img-file");
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert("Proszę wybrać zdjęcie!");
+                submitBtn.disabled = false;
+                submitBtn.innerText = "Dodaj produkt do menu";
+                return;
+            }
+
+            // Генеруємо унікальне ім'я для файлу, щоб не перезаписати існуючі
+            const fileExt = file.name.split('.').pop();
+            const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 15)}.${fileExt}`;
+            const filePath = `product-images/${fileName}`;
+
+            // Завантажуємо картинку в створений бакет 'products'
+            const { data: uploadData, error: uploadError } = await supabase.storage
+                .from('products')
+                .upload(filePath, file);
+
+            if (uploadError) {
+                throw new Error("Błąd podczas wgrywania zdjęcia: " + uploadError.message);
+            }
+
+            // Отримуємо пряме публічне посилання на завантажений файл
+            const { data: { publicUrl } } = supabase.storage
+                .from('products')
+                .getPublicUrl(filePath);
+
+            const image_url = publicUrl;
+
+            // 3. Записуємо товар разом з посиланням на картинку в базу даних
+            const { error: dbError } = await supabase
+                .from('products')
+                .insert([{ name, description, price, category, subcategory, image_url }]);
+
+            if (dbError) {
+                throw dbError;
+            }
+
+            alert("Produkt dodany pomyślnie!");
+            addForm.reset();
+            subcategoryWrapper.style.display = "none";
+            loadAdminProducts();
+
+        } catch (error) {
+            alert("Wystąpił błąd: " + error.message);
+            console.error(error);
+        } finally {
+            // Повертаємо кнопку в робочий стан
+            submitBtn.disabled = false;
+            submitBtn.innerText = "Dodaj produkt do menu";
+        }
+    });
+
+    window.deleteProduct = async function (id) {
+        if (!confirm("Czy na pewno chcesz usunąć ten produkt?")) return;
+
+        const { error } = await supabase
+            .from('products')
+            .delete()
+            .eq('id', id);
+
+        if (error) {
+            alert("Błąd podczas usuwania: " + error.message);
+        } else {
+            loadAdminProducts();
+        }
+    };
+
+    checkUser();
+</script>
+</body>
+</html>
